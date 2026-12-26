@@ -124,4 +124,27 @@ export const RULES = [
       return [{ line, snippet: m[0] }];
     },
   },
+  {
+    id: "SEC012",
+    severity: "medium",
+    category: "type-confusion",
+    title: "Python isinstance(..., (int, float)) accepts bool",
+    remediation: "Guard numeric checks with `not isinstance(x, bool)` since `bool` subclasses `int` in Python.",
+    extensions: PY_EXTS,
+    lineRegex: /isinstance\s*\([^,]+,\s*\(\s*(?:int\s*,\s*float|float\s*,\s*int)\s*\)\s*\)/,
+  },
+  {
+    id: "SEC013",
+    severity: "medium",
+    category: "permission-loss",
+    title: "mkstemp() + os.replace() without preserving file mode",
+    remediation: "Copy original file permissions with os.chmod(tmp, stat.S_IMODE(path.stat().st_mode)) before os.replace().",
+    extensions: PY_EXTS,
+    fileCheck(content) {
+      const m = content.match(/tempfile\.mkstemp\s*\(/);
+      if (!m || !/os\.replace\s*\(/.test(content) || /os\.chmod\s*\(/.test(content)) return [];
+      const line = content.slice(0, m.index).split("\n").length;
+      return [{ line, snippet: m[0] }];
+    },
+  },
 ];
