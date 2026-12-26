@@ -28,7 +28,7 @@ test("detects vulnerable patterns across JS, HTML, and Python", () => {
       'await fetch("https://example.com/api");',
     ].join("\n"),
     "page.html": '<script>el.innerHTML = data.name;</script>',
-    "script.py": 'import os\nos.system("rm -rf " + arg)\n',
+    "script.py": 'import os, tempfile\nos.system("rm -rf " + arg)\nisinstance(val, (int, float))\nfd, tmp = tempfile.mkstemp()\nos.replace(tmp, dst)\n',
   });
 
   try {
@@ -42,6 +42,8 @@ test("detects vulnerable patterns across JS, HTML, and Python", () => {
     assert.ok(ids.has("SEC009"), "expected SEC009");
     assert.ok(ids.has("SEC010"), "expected SEC010");
     assert.ok(ids.has("SEC011"), "expected SEC011");
+    assert.ok(ids.has("SEC012"), "expected SEC012");
+    assert.ok(ids.has("SEC013"), "expected SEC013");
     assert.ok(exceedsThreshold(report.summary, "high"));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
